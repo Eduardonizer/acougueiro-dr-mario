@@ -1,0 +1,12 @@
+{
+  "name": "O Açougueiro Dr. Mario",
+  "short_name": "Dr. Mario",
+  "description": "Corte os advogados que caem do teto, compre armas e entre no ranking online.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0b0e",
+  "theme_color": "#0a0b0e",
+  "lang": "pt-BR",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
