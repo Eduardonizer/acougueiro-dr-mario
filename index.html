@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Dr. Mario">
 <meta property="og:title" content="O Açougueiro Dr. Mario">
 <meta property="og:description" content="Corte os advogados que caem do teto, compre armas e entre no ranking online.">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Caveat:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -635,15 +635,16 @@ function drawMario(p){
     ctx.fillStyle=front?'#1b2438':'#151c2c';rr(-8,0,16,60,5);ctx.fill();
     ctx.fillStyle='#111';rr(-9,54,22,10,4);ctx.fill();ctx.restore()};
   leg(-sw,false);leg(swing?.35:sw,true);
-  ctx.fillStyle='#1f2a44';ctx.beginPath();ctx.moveTo(-34,-132);ctx.lineTo(34,-132);ctx.lineTo(20,-60);ctx.lineTo(-20,-60);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-10,-132);ctx.lineTo(10,-132);ctx.lineTo(0,-96);ctx.closePath();ctx.fill();
+  /* camisa branca + colete social cinza-grafite com gravata vermelha */
+  ctx.fillStyle='#f4f6f9';ctx.beginPath();ctx.moveTo(-34,-132);ctx.lineTo(34,-132);ctx.lineTo(20,-60);ctx.lineTo(-20,-60);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#2c313d';ctx.beginPath();ctx.moveTo(-31,-132);ctx.lineTo(-10,-132);ctx.lineTo(0,-94);ctx.lineTo(10,-132);ctx.lineTo(31,-132);ctx.lineTo(20,-60);ctx.lineTo(-20,-60);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#454c5c';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-10,-132);ctx.lineTo(0,-94);ctx.lineTo(10,-132);ctx.moveTo(-31,-132);ctx.lineTo(-20,-60);ctx.lineTo(20,-60);ctx.lineTo(31,-132);ctx.stroke();
+  ctx.fillStyle='#d6dae1';ctx.beginPath();ctx.moveTo(-11,-134);ctx.lineTo(-1,-130);ctx.lineTo(-9,-118);ctx.closePath();ctx.moveTo(11,-134);ctx.lineTo(1,-130);ctx.lineTo(9,-118);ctx.closePath();ctx.fill();
   ctx.fillStyle='#c8202c';ctx.beginPath();ctx.moveTo(-4,-130);ctx.lineTo(4,-130);ctx.lineTo(6,-102);ctx.lineTo(0,-94);ctx.lineTo(-6,-102);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#e9e4d8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,-112);ctx.lineTo(-8,-134);ctx.moveTo(12,-112);ctx.lineTo(8,-134);ctx.stroke();
-  ctx.fillStyle='#f2eee4';rr(-22,-112,44,78,6);ctx.fill();
-  ctx.fillStyle='#d9d2c2';ctx.fillRect(-22,-62,44,3);
-  ctx.save();ctx.translate(0,-84);ctx.scale(p.dir,1);ctx.fillStyle='#b5482b';ctx.font='800 9.5px Inter, Arial, sans-serif';ctx.textAlign='center';ctx.fillText('CLAUDE',0,0);ctx.restore();
+  ctx.fillStyle='#b8b27a';for(let by=-88;by<=-68;by+=10){ctx.beginPath();ctx.arc(0,by,2,0,7);ctx.fill()}
+  ctx.fillStyle='#1a1d25';ctx.fillRect(-20,-63,40,4);
   ctx.save();ctx.translate(-36,-124);ctx.rotate(.2);
-  ctx.fillStyle='#18213a';ctx.beginPath();ctx.ellipse(0,18,13,24,0,0,7);ctx.fill();rr(-9,30,18,26,7);ctx.fill();
+  ctx.fillStyle='#dfe3ea';ctx.beginPath();ctx.ellipse(0,18,13,24,0,0,7);ctx.fill();rr(-9,30,18,26,7);ctx.fill();
   ctx.fillStyle='#e2ad85';ctx.beginPath();ctx.arc(0,62,8,0,7);ctx.fill();ctx.restore();
   /* rosto: cabelo preto com volume, sobrancelha grossa, sorriso largo, bigode ligado ao cavanhaque */
   const SK='#e2ad85',HR='#1b1412';
@@ -672,8 +673,8 @@ function drawMario(p){
   if(swing&&t<.8&&w.id!=='serra'){const R=w.reach*.78;ctx.save();ctx.globalAlpha=1-t;ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(30,-124,R,-1.25,-1.25+e*1.9);ctx.stroke();ctx.strokeStyle='#bfe3ff';ctx.lineWidth=4;ctx.stroke();ctx.restore()}
   ctx.save();ctx.translate(36,-124);ctx.rotate(ang);
-  ctx.fillStyle='#24304f';ctx.beginPath();ctx.ellipse(0,18,13,24,0,0,7);ctx.fill();rr(-9,30,18,26,7);ctx.fill();
-  ctx.fillStyle='#fff';ctx.fillRect(-8,52,16,4);
+  ctx.fillStyle='#f4f6f9';ctx.beginPath();ctx.ellipse(0,18,13,24,0,0,7);ctx.fill();rr(-9,30,18,26,7);ctx.fill();
+  ctx.fillStyle='#c4c9d2';ctx.fillRect(-8,52,16,4);
   drawWeapon(w.id);
   ctx.fillStyle='#e2ad85';ctx.beginPath();ctx.arc(0,62,8,0,7);ctx.fill();
   ctx.restore();

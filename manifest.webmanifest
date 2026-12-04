@@ -8,5 +8,5 @@
   "background_color": "#0a0b0e",
   "theme_color": "#0a0b0e",
   "lang": "pt-BR",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [{ "src": "/icon.svg?v=2", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
