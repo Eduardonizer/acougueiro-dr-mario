@@ -227,7 +227,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:6px 0 30px}
             <div class="eyebrow hs">Expediente aberto</div>
             <h2>O Açougueiro<br><em>Dr. Mario</em></h2>
             <p class="hs">Advogados estão caindo do teto. Corte todos antes que eles fiquem com a vaga — e use o dinheiro para comprar armas melhores.</p>
-            <div class="keys hs only-desk"><span><kbd>←</kbd><kbd>→</kbd> andar</span><span><kbd>Espaço</kbd> ou <kbd>clique</kbd> cortar</span><span><kbd>1</kbd>–<kbd>9</kbd> comprar</span><span><kbd>F</kbd> tela cheia</span></div>
+            <div class="keys hs only-desk"><span><kbd>←</kbd><kbd>→</kbd> andar</span><span><kbd>Espaço</kbd> ou <kbd>clique</kbd> cortar</span><span><kbd>1</kbd>–<kbd>8</kbd> comprar</span><span><kbd>F</kbd> tela cheia</span></div>
             <div class="row">
               <button class="btn pri" type="button" data-act="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>Jogar</button>
               <button class="btn gh" type="button" data-act="fs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>Tela cheia</button>
@@ -278,7 +278,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:6px 0 30px}
         <li class="only-desk"><span><kbd>←</kbd><kbd>→</kbd></span><span>Andar (ou <kbd>A</kbd> <kbd>D</kbd>)</span></li>
         <li class="only-desk"><span><kbd>Clique</kbd></span><span>Facãozada (igual ao Espaço). Segure com a serra.</span></li>
         <li class="only-desk"><span><kbd>Espaço</kbd></span><span>Facãozada para frente</span></li>
-        <li class="only-desk"><span><kbd>1</kbd>–<kbd>9</kbd></span><span>Comprar na loja</span></li>
+        <li class="only-desk"><span><kbd>1</kbd>–<kbd>8</kbd></span><span>Comprar na loja</span></li>
         <li class="only-desk"><span><kbd>P</kbd> <kbd>F</kbd> <kbd>M</kbd></span><span>Pausa, tela cheia e som</span></li>
         <li class="only-touch"><span>◀ ▶</span><span>Andar</span></li>
         <li class="only-touch"><span>Cortar</span><span>Ou toque na tela</span></li>
@@ -341,8 +341,7 @@ const UPS=[
  ...WEAP.slice(1).map(w=>({id:w.id,t:'w',n:w.n,d:w.d,ic:w.ic})),
  {id:'estag',t:'p',n:'Estagiário',d:'+R$ 10 por segundo · preço sobe 50%',base:1500,g:1.5,inc:10,ic:'user'},
  {id:'consult',t:'p',n:'Consultoria',d:'+R$ 80 por segundo · preço sobe 60%',base:15000,g:1.6,inc:80,ic:'case'},
- {id:'vida',t:'x',n:'Vida extra',d:'+1 coração (máx. 5) · preço dobra',base:2500,g:2,ic:'heart'},
- {id:'cafe',t:'x',n:'Café do sócio',d:'Advogados em câmera lenta por 15 s',base:4000,g:1.5,ic:'coffee'},
+ {id:'cafe',t:'x',n:'Café Leitado',d:'+1 coração (máx. 5) e advogados em câmera lenta por 15 s · preço sobe 80%',base:4000,g:1.8,ic:'coffee'},
  {id:'claudia',t:'c',n:'Chamar a Claudia',d:'Robô que passa e leva todos os advogados da tela · uso único, preço sobe muito',base:40000,g:2.5,ic:'robot'}];
 /* setores: metas da partida; cada um vira uma habilidade */
 const SETORES=[
@@ -774,8 +773,7 @@ function buy(u){
     else if(st.money>=pr){st.money-=pr;st.owned[u.id]=1;st.weapon=u.id;beep(660,.2,'square',.06);st.txt.push({x:W/2,y:170,s:'NOVA ARMA: '+u.n.toUpperCase()+'!',t:1.5,c:'#ffc947',big:1})}
   }else{
     if(st.money<pr)return;
-    if(u.id==='vida'){if(st.lives>=5)return;st.lives++}
-    if(u.id==='cafe'){if(st.slowT>0)return;st.slowT=15}
+    if(u.id==='cafe'){if(st.slowT>0&&st.lives>=5)return;if(st.lives<5)st.lives++;st.slowT=15}
     if(u.id==='claudia'){if(st.claudia)return;callClaudia()}
     if(u.t==='p')st.pps+=u.inc;
     st.lv[u.id]=(st.lv[u.id]||0)+1;
@@ -790,8 +788,7 @@ function refreshUps(){
     let txt,lv='',s,p;
     if(u.t==='w'&&st.weapon===u.id){txt='Equipada';s='eq';p=1}
     else if(u.t==='w'&&st.owned[u.id]){txt='Usar';s='own';p=1}
-    else if(u.id==='vida'&&st.lives>=5){txt='Vida cheia';s='no';p=1}
-    else if(u.id==='cafe'&&st.slowT>0){txt='Ativo · '+Math.ceil(st.slowT)+' s';s='no';p=st.slowT/15}
+    else if(u.id==='cafe'&&st.slowT>0&&st.lives>=5){txt='Ativo · '+Math.ceil(st.slowT)+' s';s='no';p=st.slowT/15}
     else if(u.id==='claudia'&&st.claudia){txt='Em ação…';s='no';p=1}
     else{txt='R$ '+fmt(pr);s=st.money>=pr?'ok':'no';p=Math.min(1,st.money/pr);if(u.t!=='w'&&st.lv[u.id])lv=u.t==='c'?'Usada '+st.lv[u.id]+'×':'Nv '+st.lv[u.id]}
     if(!playing&&s!=='eq')s='no';
