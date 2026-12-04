@@ -234,12 +234,12 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:6px 0 30px}
       <h3>Como jogar</h3>
       <ul>
         <li class="only-desk"><span><kbd>←</kbd><kbd>→</kbd></span><span>Andar (ou <kbd>A</kbd> <kbd>D</kbd>)</span></li>
-        <li class="only-desk"><span><kbd>Clique</kbd></span><span>Facãozada para o lado do clique. Segure com a serra.</span></li>
+        <li class="only-desk"><span><kbd>Clique</kbd></span><span>Facãozada (igual ao Espaço). Segure com a serra.</span></li>
         <li class="only-desk"><span><kbd>Espaço</kbd></span><span>Facãozada para frente</span></li>
         <li class="only-desk"><span><kbd>1</kbd>–<kbd>8</kbd></span><span>Comprar na loja</span></li>
         <li class="only-desk"><span><kbd>P</kbd> <kbd>F</kbd> <kbd>M</kbd></span><span>Pausa, tela cheia e som</span></li>
         <li class="only-touch"><span>◀ ▶</span><span>Andar</span></li>
-        <li class="only-touch"><span>Cortar</span><span>Ou toque na tela: corta para o lado do toque</span></li>
+        <li class="only-touch"><span>Cortar</span><span>Ou toque na tela</span></li>
         <li class="only-touch"><span>Tela cheia</span><span>Botão no canto. Vire o celular de lado.</span></li>
         <li><span>No ar</span><span>Cortar antes de cair vale o dobro. Combos multiplicam até ×5.</span></li>
         <li><span>Sócios</span><span>Os grisalhos aguentam dois golpes.</span></li>
@@ -698,16 +698,14 @@ if(QS.has('fs'))setFS(true);
 if(QS.has('play'))start();
 
 /* ---------- controles ---------- */
-const toGame=e=>{const r=cv.getBoundingClientRect();return (e.clientX-r.left)*W/r.width};
-function aimAt(x){if(Math.abs(x-st.p.x)>12)st.p.dir=x<st.p.x?-1:1}
+
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&!touch)setTouch(true);
   if(e.pointerType==='mouse'&&e.button!==0)return;
   cv.focus({preventScroll:true});
   if(st.mode!=='play')return;
-  e.preventDefault();aimAt(toGame(e));keys.m=1;attack();
+  e.preventDefault();keys.m=1;attack();
 });
-cv.addEventListener('pointermove',e=>{if(keys.m&&st.mode==='play'&&st.weapon==='serra')aimAt(toGame(e))});
 ['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,()=>keys.m=0));
 [cv,pad].forEach(el=>el.addEventListener('contextmenu',e=>e.preventDefault()));
 function primary(){ // Espaço / Enter / botão Cortar fora do jogo
