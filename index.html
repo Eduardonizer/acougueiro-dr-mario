@@ -167,6 +167,15 @@ svg{flex:none}
 .port .game .up{flex:1 0 60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 3px 8px;text-align:center;border-radius:12px}
 .port .game .up:hover,.port .game .up.ok:hover,.port .game .up.own:hover{transform:none}
 .port .game .up:active{transform:scale(.94)}
+/* Android: evita artefatos de pintura (listras/borrões) na coluna e na tela cheia */
+.touch body{background-attachment:scroll}
+.touch .game.fs{transform:translateZ(0)}
+.touch .ib,.touch .ov{-webkit-backdrop-filter:none;backdrop-filter:none}
+.touch .ib{background:rgba(10,12,16,.72)}
+.port .game .dock{transform:translateZ(0);contain:paint}
+.port .game .up{transition:transform .1s,border-color .15s,opacity .2s}
+.port .game .up.ok{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent)}
+.port .game .up .bar{transition:none}
 .port .game .up .ic{width:34px;height:34px;border-radius:10px}
 .port .game .up .ic svg{width:19px;height:19px}
 .port .game .up .nm,.port .game .up .ds,.port .game .up .lv{display:none}
@@ -437,11 +446,21 @@ function empAt(x,y){
   }
   return best;
 }
-/* o Mario dá o bote até o advogado tocado e corta */
+/* advogado já desceu até a altura do golpe? (mesma regra do golpe normal) */
+const inReach=e=>e.y>=FLOOR-260;
+/* o Mario dá o bote até o advogado tocado e corta; se ele ainda está lá no alto,
+   o Mario vai para debaixo dele e o golpe fica marcado até ele chegar perto */
 function strike(e){
   const p=st.p,w=weapon();
-  if(st.mode!=='play'||p.cool>0||(e.state!=='fall'&&e.state!=='ground'))return false;
-  const dir=e.x>=p.x?1:-1;let nx=p.x;
+  if(st.mode!=='play'||(e.state!=='fall'&&e.state!=='ground'))return false;
+  const dir=e.x>=p.x?1:-1;
+  if(!inReach(e)){
+    p.tx=Math.max(40,Math.min(W-40,e.x-dir*Math.min(w.reach*.5,Math.abs(e.x-p.x))));
+    if(!p.buf||p.buf.e!==e)p.buf={e,t:8};
+    return true;
+  }
+  if(p.cool>0)return false;
+  let nx=p.x;
   if(Math.abs(e.x-p.x)>w.reach*.8)nx=Math.max(40,Math.min(W-40,e.x-dir*w.reach*.5));
   if(nx!==p.x){
     for(let i=0;i<7;i++)st.fx.push({x:p.x+(nx-p.x)*i/7,y:FLOOR-rnd(30,170),vx:-dir*rnd(60,160),vy:rnd(-60,0),t:rnd(.12,.25),r:rnd(2,3.5),c:'rgba(255,255,255,.75)'});
@@ -452,8 +471,8 @@ function strike(e){
 }
 function tapAt(x,y){
   const e=empAt(x,y);
-  if(e){if(!strike(e))st.p.buf={e,t:st.p.cool+.2};st.p.tx=null;if(hold)hold.walk=false}
-  else{st.p.tx=Math.max(40,Math.min(W-40,x));if(hold)hold.walk=true}
+  if(e){if(!strike(e))st.p.buf={e,t:st.p.cool+.2};if(hold)hold.walk=false}
+  else{st.p.buf=null;st.p.tx=Math.max(40,Math.min(W-40,x));if(hold)hold.walk=true}
 }
 function ko(e){ // advogado fora: conta corte, sócio e nível
   st.cuts++;if(e.socio)st.socios++;
@@ -483,7 +502,7 @@ function update(dt){
     else if(st.weapon==='serra'&&p.cool<=0){const e=empAt(hold.x,hold.y);if(e)strike(e)}
   }
   let dx=(keys.r?1:0)-(keys.l?1:0),step=340*dt;
-  if(dx)p.tx=null;
+  if(dx){p.tx=null;p.buf=null}
   if(p.lunge){p.lunge.t+=dt;const k=Math.min(1,p.lunge.t/.09);p.x=p.lunge.a+(p.lunge.b-p.lunge.a)*(1-(1-k)*(1-k));if(k>=1)p.lunge=null;p.moving=false}
   else{
     if(!dx&&p.tx!=null){const df=p.tx-p.x;if(Math.abs(df)<2)p.tx=null;else{dx=Math.sign(df);step=Math.min(step,Math.abs(df))}}
@@ -840,6 +859,13 @@ function draw(){
   if(st.shake>0)ctx.translate(rnd(-6,6)*st.shake*5,rnd(-6,6)*st.shake*5);
   drawRoom();
   for(const e of st.emps)if(e.state==='fall'||e.state==='ground')drawEmp(e);
+  const tg=st.p.buf&&st.p.buf.e;
+  if(tg&&(tg.state==='fall'||tg.state==='ground')){ // mira no advogado marcado
+    const a=performance.now()/400,cy=tg.y-60;
+    ctx.save();ctx.translate(tg.x,cy);ctx.rotate(a);ctx.strokeStyle='#ff3b4e';ctx.lineWidth=3;ctx.setLineDash([10,8]);
+    ctx.beginPath();ctx.arc(0,0,48,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+    ctx.fillStyle='#ff3b4e';for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(tg.x+s*58,cy);ctx.lineTo(tg.x+s*46,cy-6);ctx.lineTo(tg.x+s*46,cy+6);ctx.fill()}
+  }
   drawMario(st.p);
   for(const e of st.emps)if(e.state==='kicked'||e.state==='swept')drawEmp(e);
   ctx.globalAlpha=1;
@@ -891,7 +917,7 @@ function refreshUps(){
     if(!playing&&s!=='eq')s='no';
     setT(c.pr,txt);setT(c.lv,lv);
     if(c.s!==s){c.el.className='up '+s;c.el.setAttribute('aria-disabled',s==='no');c.s=s}
-    p=Math.round(p*100)/100;if(c.p!==p){c.el.style.setProperty('--p',p);c.p=p}
+    p=Math.round(p*20)/20;if(c.p!==p){c.el.style.setProperty('--p',p);c.p=p}
   });
 }
 upg.addEventListener('pointerdown',e=>{if(e.target.closest('.up')&&e.pointerType==='mouse')e.preventDefault()});
@@ -973,7 +999,7 @@ function syncOverlay(){
   if(st.mode==='play'&&document.activeElement&&ov.contains(document.activeElement))cv.focus({preventScroll:true});
 }
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='play')start();else if(a==='resume')resume();else if(a==='fs')toggleFS()});
+  if(a==='play')start();else if(a==='resume'){if(touch&&!game.classList.contains('fs'))toggleFS();resume()}else if(a==='fs')toggleFS()});
 const bSnd=$('#bSnd'),bFs=$('#bFs');
 function drawSnd(){bSnd.innerHTML=muted?ICON.sndOff:ICON.sndOn;bSnd.setAttribute('aria-label',muted?'Ligar som':'Desligar som')}
 function toggleSnd(){muted=!muted;try{localStorage.setItem('drm_mute',muted?'1':'0')}catch(e){}drawSnd()}
@@ -995,7 +1021,7 @@ async function toggleFS(){
   else{setFS(true);
     if(!tipShown&&!navigator.standalone){tipShown=true;toast('Dica: no iPhone, toque em Compartilhar → “Adicionar à Tela de Início” para jogar em tela cheia de verdade.')}}
 }
-['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>setFS(!!fsEl())));
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const on=!!fsEl();setFS(on);if(!on&&touch)pause()}));
 bFs.addEventListener('click',toggleFS);
 let tT;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),5200)}
 
