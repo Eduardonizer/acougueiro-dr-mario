@@ -448,18 +448,11 @@ function empAt(x,y){
 }
 /* advogado já desceu até a altura do golpe? (mesma regra do golpe normal) */
 const inReach=e=>e.y>=FLOOR-260;
-/* o Mario dá o bote até o advogado tocado e corta; se ele ainda está lá no alto,
-   o Mario vai para debaixo dele e o golpe fica marcado até ele chegar perto */
+/* o Mario dá o bote até o advogado tocado e corta (só chamado com o advogado já perto) */
 function strike(e){
   const p=st.p,w=weapon();
-  if(st.mode!=='play'||(e.state!=='fall'&&e.state!=='ground'))return false;
+  if(st.mode!=='play'||p.cool>0||(e.state!=='fall'&&e.state!=='ground')||!inReach(e))return false;
   const dir=e.x>=p.x?1:-1;
-  if(!inReach(e)){
-    p.tx=Math.max(40,Math.min(W-40,e.x-dir*Math.min(w.reach*.5,Math.abs(e.x-p.x))));
-    if(!p.buf||p.buf.e!==e)p.buf={e,t:8};
-    return true;
-  }
-  if(p.cool>0)return false;
   let nx=p.x;
   if(Math.abs(e.x-p.x)>w.reach*.8)nx=Math.max(40,Math.min(W-40,e.x-dir*w.reach*.5));
   if(nx!==p.x){
@@ -471,8 +464,11 @@ function strike(e){
 }
 function tapAt(x,y){
   const e=empAt(x,y);
-  if(e){if(!strike(e))st.p.buf={e,t:st.p.cool+.2};if(hold)hold.walk=false}
-  else{st.p.buf=null;st.p.tx=Math.max(40,Math.min(W-40,x));if(hold)hold.walk=true}
+  if(e){ // advogado lá no alto: longe demais, o toque não faz nada
+    if(inReach(e)&&!strike(e))st.p.buf={e,t:st.p.cool+.2}; // facão recarregando: corta assim que puder
+    if(hold)hold.walk=false;
+  }
+  else{st.p.tx=Math.max(40,Math.min(W-40,x));if(hold)hold.walk=true}
 }
 function ko(e){ // advogado fora: conta corte, sócio e nível
   st.cuts++;if(e.socio)st.socios++;
@@ -502,7 +498,7 @@ function update(dt){
     else if(st.weapon==='serra'&&p.cool<=0){const e=empAt(hold.x,hold.y);if(e)strike(e)}
   }
   let dx=(keys.r?1:0)-(keys.l?1:0),step=340*dt;
-  if(dx){p.tx=null;p.buf=null}
+  if(dx)p.tx=null;
   if(p.lunge){p.lunge.t+=dt;const k=Math.min(1,p.lunge.t/.09);p.x=p.lunge.a+(p.lunge.b-p.lunge.a)*(1-(1-k)*(1-k));if(k>=1)p.lunge=null;p.moving=false}
   else{
     if(!dx&&p.tx!=null){const df=p.tx-p.x;if(Math.abs(df)<2)p.tx=null;else{dx=Math.sign(df);step=Math.min(step,Math.abs(df))}}
@@ -859,13 +855,6 @@ function draw(){
   if(st.shake>0)ctx.translate(rnd(-6,6)*st.shake*5,rnd(-6,6)*st.shake*5);
   drawRoom();
   for(const e of st.emps)if(e.state==='fall'||e.state==='ground')drawEmp(e);
-  const tg=st.p.buf&&st.p.buf.e;
-  if(tg&&(tg.state==='fall'||tg.state==='ground')){ // mira no advogado marcado
-    const a=performance.now()/400,cy=tg.y-60;
-    ctx.save();ctx.translate(tg.x,cy);ctx.rotate(a);ctx.strokeStyle='#ff3b4e';ctx.lineWidth=3;ctx.setLineDash([10,8]);
-    ctx.beginPath();ctx.arc(0,0,48,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore();
-    ctx.fillStyle='#ff3b4e';for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(tg.x+s*58,cy);ctx.lineTo(tg.x+s*46,cy-6);ctx.lineTo(tg.x+s*46,cy+6);ctx.fill()}
-  }
   drawMario(st.p);
   for(const e of st.emps)if(e.state==='kicked'||e.state==='swept')drawEmp(e);
   ctx.globalAlpha=1;
