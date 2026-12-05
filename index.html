@@ -674,15 +674,18 @@ function drawClaudia(c){
 }
 function drawBanner(){
   const b=st.banners[0];if(!b)return;
-  const a=Math.max(0,Math.min(1,(2.8-b.t)*5,b.t*3)),y=H>520?Math.round(H*.3):206;
-  ctx.save();ctx.globalAlpha=a;ctx.translate(0,(1-a)*-20);
-  ctx.fillStyle='rgba(12,10,8,.82)';ctx.fillRect(0,y-46,W,92);
-  ctx.fillStyle='#ffc947';ctx.fillRect(0,y-46,W,3);ctx.fillRect(0,y+43,W,3);
+  // cartão compacto no meio da tela, desenhado por cima dos botões
+  const a=Math.max(0,Math.min(1,(2.8-b.t)*5,b.t*3)),y=H>520?Math.round(H*.42):206,cx=W/2;
+  const cw=Math.min(W-36,500),ch=72;
+  ctx.save();ctx.globalAlpha=a;ctx.translate(cx,y+(1-a)*-14);ctx.scale(.9+.1*a,.9+.1*a);
+  ctx.fillStyle='rgba(0,0,0,.35)';rr(-cw/2+3,-ch/2+5,cw,ch,14);ctx.fill();
+  ctx.fillStyle='rgba(14,12,9,.95)';rr(-cw/2,-ch/2,cw,ch,14);ctx.fill();
+  ctx.strokeStyle='#ffc947';ctx.lineWidth=2.5;ctx.stroke();
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='28px Bungee, Impact';const tw=ctx.measureText(b.s).width,sc=Math.min(1,(W-60)/tw);
-  ctx.save();ctx.translate(W/2,y-10);ctx.scale(sc,sc);ctx.lineWidth=6;ctx.strokeStyle='#000';ctx.strokeText(b.s,0,0);ctx.fillStyle='#ffc947';ctx.fillText(b.s,0,0);ctx.restore();
-  ctx.font='800 16px Inter, sans-serif';const bw=ctx.measureText(b.b).width,bs=Math.min(1,(W-30)/bw);
-  ctx.save();ctx.translate(W/2,y+24);ctx.scale(bs,bs);ctx.fillStyle='#3ee07f';ctx.fillText(b.b,0,0);ctx.restore();
+  ctx.font='20px Bungee, Impact';let sc=Math.min(1,(cw-28)/ctx.measureText(b.s).width);
+  ctx.save();ctx.translate(0,-13);ctx.scale(sc,sc);ctx.fillStyle='#ffc947';ctx.fillText(b.s,0,0);ctx.restore();
+  ctx.font='800 14px Inter, sans-serif';sc=Math.min(1,(cw-28)/ctx.measureText(b.b).width);
+  ctx.save();ctx.translate(0,16);ctx.scale(sc,sc);ctx.fillStyle='#3ee07f';ctx.fillText(b.b,0,0);ctx.restore();
   ctx.textBaseline='alphabetic';ctx.restore();
 }
 function drawWeapon(id){
@@ -812,6 +815,7 @@ function drawHUD(){
   let [px,py,cy]=place(mw+sw+34);
   pill(px,py,mw+sw+34,h);ctx.font='800 23px Inter, sans-serif';ctx.fillStyle='#3ee07f';ctx.fillText(m,px+17,cy);
   if(sub){ctx.font='700 12px Inter, sans-serif';ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillText(sub,px+17+mw+12,cy+1)}
+  if(LM){x=14;y+=h+8} // celular em pé: linhas fixas (dinheiro / vidas+nível / setor) para nada abaixo pular
   const n=Math.max(3,st.lives);[px,py,cy]=place(n*21+22);pill(px,py,n*21+22,h);ctx.font='19px Inter, sans-serif';
   for(let i=0;i<n;i++){ctx.fillStyle=i<st.lives?'#ff3b4e':'rgba(255,255,255,.2)';ctx.fillText('♥',px+12+i*21,cy)}
   const lv='NÍVEL '+st.level;ctx.font='800 13px Inter, sans-serif';const lw=ctx.measureText(lv).width;[px,py,cy]=place(lw+30);pill(px,py,lw+30,h);ctx.fillStyle='#fff';ctx.fillText(lv,px+15,cy);
@@ -852,10 +856,10 @@ function draw(){
     ctx.save();ctx.translate(tx,t.y);ctx.scale(ts,ts);ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(t.s,0,0);ctx.fillStyle=t.c;ctx.fillText(t.s,0,0);ctx.restore()}
   ctx.globalAlpha=1;
   ctx.restore();
-  drawBanner();
   if(st.hurt>0){const g=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);g.addColorStop(0,'rgba(255,30,50,0)');g.addColorStop(1,'rgba(255,30,50,'+(st.hurt*1.2)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   if(st.mode!=='menu')drawHUD();
   drawShop();
+  drawBanner(); // conquista do setor por cima de tudo
 }
 
 /* ---------- loja ---------- */
@@ -903,10 +907,12 @@ const UCOL={w:'#ff3b4e',p:'#3ee07f',x:'#5aa9ff',c:'#c084fc'};
 const UIMG=UPS.map(u=>{const im=new Image();
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ICON[u.ic].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" ').replace('currentColor',UCOL[u.t]));return im});
 let shopR=[],press=null,tip=null;
+const SHOP_TOP=14+42+8+42+8+34+14;
 function fitText(s,maxW){const w=ctx.measureText(s).width;return w>maxW?maxW/w:1}
 function drawShop(){
   shopR=[];if(!LM)return;
-  const n=UPS.length,gap=7,top=hudB+14,bot=FLOOR-10,bw=LM-16,bh=Math.min(108,(bot-top-gap*(n-1))/n),x=8;
+  // topo fixo = 3 linhas do HUD (14+42+8+42+8+34) + folga; não depende do dinheiro nem do modo
+  const n=UPS.length,gap=7,top=SHOP_TOP,bot=FLOOR-10,bw=LM-16,bh=Math.min(108,(bot-top-gap*(n-1))/n),x=8;
   ctx.textAlign='center';ctx.textBaseline='middle';
   UPS.forEach((u,i)=>{
     const y=top+i*(bh+gap),s=upState(u),col=UCOL[u.t],on=s.s==='ok',eq=s.s==='eq';
